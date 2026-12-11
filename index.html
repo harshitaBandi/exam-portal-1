@@ -3,121 +3,491 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Deep Neural Network</title>
-<meta name="claude:search" content="A timed practice exam page for a Deep Neural Network course with a three-hour countdown. Each question appears on the left and a rich-text answer editor on the right, with a formatting toolbar for bold, lists, symbols, tables, equations and code, plus a question palette, mark-for-revisit and a finish summary. Resembles an online proctored assessment or mock test.">
+<title>Deep Neural Network — Online Assessment</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Segoe UI", Arial, sans-serif; background: #eef1f5; color: #222; height: 100vh; display: flex; flex-direction: column; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #ffffff;
+    color: #1e242b;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-  header { background: #1f2d3d; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; }
-  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .3px; }
-  header .sub { font-size: 12px; color: #b8c4d0; }
-  .timer { background: #2c3e50; border: 1px solid #3d5368; border-radius: 6px; padding: 6px 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
-  .timer.warn { background: #b03a2e; border-color: #d4554a; }
+  /* ---- Top Dark Navy Header ---- */
+  header {
+    background: #0d1f3c;
+    color: #e8eef7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    min-height: 54px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-box {
+    background: #ffffff;
+    border-radius: 2px;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+  }
+  .logo-box img {
+    height: 30px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+  .brand-text .cand { font-size: 12.5px; font-weight: 600; letter-spacing: .3px; color: #ffffff; text-transform: uppercase; }
+  .brand-text .sub { font-size: 11.5px; color: #9fb0c7; margin-top: 2px; }
 
-  .qbar { background: #fff; border-bottom: 1px solid #d8dde3; padding: 8px 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .qbar span { font-size: 13px; color: #555; margin-right: 6px; }
-  .qbtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #b9c2cc; background: #fff; cursor: pointer; font-weight: 600; color: #333; }
+  .hdr-right { display: flex; align-items: center; gap: 16px; }
+  .timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #e8eef7;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warn { color: #ff8a80; font-weight: 600; }
+  .hdr-icon {
+    background: none;
+    border: none;
+    color: #b7c6dc;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 3px;
+  }
+  .hdr-icon:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .btn-finish {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid #8a9bb5;
+    border-radius: 3px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-finish:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+
+  /* ---- Second Bar: Section + Question Palette + Next ---- */
+  .qbar {
+    background: #f3f5f8;
+    border-bottom: 1px solid #d5dce4;
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .qbar-left { display: flex; align-items: center; gap: 8px; }
+  .sec-select {
+    background: #fff;
+    border: 1px solid #c9d2dc;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: #2b3440;
+    min-width: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .info-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid #b5c0cc;
+    background: #fff;
+    color: #4a5568;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+  }
+
+  .qbar-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .qnav-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .qnav-arrow {
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 5px;
+  }
+  .qnav-arrow:hover { color: #0d1f3c; }
+  .qbtn {
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   .qbtn.answered { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-  .qbtn.marked { background: #c62828; color: #fff; border-color: #c62828; }
-  .qbtn.current { outline: 3px solid #1e88e5; outline-offset: 1px; }
+  .qbtn.marked { background: #e65100; color: #fff; border-color: #e65100; }
+  .qbtn.current {
+    border: 1.5px solid #1d64b8;
+    background: #edf5ff;
+    color: #1d64b8;
+  }
+  .qbtn.current.answered { background: #2e7d32; color: #fff; border-color: #1b5e20; box-shadow: 0 0 0 2px rgba(29,100,184,.35); }
+  .qbtn.current.marked { background: #e65100; color: #fff; border-color: #bf360c; box-shadow: 0 0 0 2px rgba(29,100,184,.35); }
+  .attempted-lbl { font-size: 11px; color: #5a6675; }
 
-  main { flex: 1; display: flex; min-height: 0; }
-  .pane { flex: 1; overflow-y: auto; padding: 20px 24px; min-width: 0; }
-  .left { background: #fff; border-right: 1px solid #d8dde3; }
-  .right { background: #fff; display: flex; flex-direction: column; }
+  .qbar-right { display: flex; align-items: center; gap: 8px; }
+  .btn-next-top {
+    background: #ffffff;
+    border: 1px solid #c5ced8;
+    border-radius: 3px;
+    padding: 5px 16px;
+    font-size: 12.5px;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .btn-next-top:hover { background: #e9eef4; }
 
-  .qhead { font-size: 13px; color: #666; margin-bottom: 10px; display: flex; justify-content: space-between; }
-  .qtext { font-size: 15px; line-height: 1.6; }
+  /* ---- Main Split Panes with Watermark ---- */
+  main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130'%3E%3Ctext x='10' y='80' fill='%23000000' fill-opacity='0.06' font-family='Arial,sans-serif' font-size='12' font-weight='600' transform='rotate(-28 120 65)'%3EBANDI DURGA SAI HARS-168443469%3C/text%3E%3C/svg%3E");
+  }
+  .pane {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 28px 24px;
+    min-width: 0;
+    position: relative;
+    background: transparent;
+  }
+  .left {
+    border-right: 1px solid #dce2e9;
+    padding-left: 38px;
+  }
+  .right {
+    display: flex;
+    flex-direction: column;
+    padding-right: 38px;
+  }
+
+  .edge-nav {
+    position: fixed;
+    top: 52%;
+    width: 28px;
+    height: 28px;
+    background: #0d1f3c;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    z-index: 10;
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  }
+  .edge-nav.prev-edge { left: 0; border-radius: 0 3px 3px 0; }
+  .edge-nav.next-edge { right: 0; border-radius: 3px 0 0 3px; }
+  .edge-nav:hover { background: #1c3966; }
+  .edge-nav:disabled { opacity: .35; cursor: default; }
+
+  .qhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .qhead-title { font-size: 13.5px; font-weight: 700; color: #1e293b; }
+  .revisit-btn {
+    background: none;
+    border: none;
+    color: #334155;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 3px;
+  }
+  .revisit-btn:hover { background: rgba(0,0,0,.05); }
+  .revisit-btn.active { color: #d84315; font-weight: 600; }
+
+  .qtext { font-size: 13.5px; line-height: 1.65; color: #1e242b; }
   .qtext p { margin-bottom: 12px; }
-  .qtext table { border-collapse: collapse; margin: 12px 0 16px; }
-  .qtext th, .qtext td { border: 1px solid #555; padding: 6px 22px; text-align: center; }
-  .qtext th { background: #f0f2f5; }
+  .qtext table {
+    border-collapse: separate;
+    border-spacing: 2px;
+    border: 1px solid #444;
+    margin: 12px auto 16px;
+    min-width: 78%;
+    background: rgba(255,255,255,.78);
+  }
+  .qtext th, .qtext td {
+    border: 1px solid #444;
+    padding: 6px 18px;
+    text-align: center;
+    font-size: 13.5px;
+  }
+  .qtext th { font-weight: 700; background: transparent; color: #111; }
   .part { margin: 14px 0; }
-  .marks { font-weight: 600; color: #1a3e72; white-space: nowrap; }
+  .marks { font-weight: 700; color: #1e242b; white-space: nowrap; margin-left: 5px; }
 
-  .right .title { font-size: 15px; color: #1f2d3d; margin-bottom: 4px; }
-  .right .hint { font-size: 13px; color: #5a6b7d; margin-bottom: 10px; }
+  /* ---- Right Pane: Response Header + Editor + Scan Banner ---- */
+  .resp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .resp-title { font-size: 13.5px; font-weight: 600; color: #1e293b; display: inline-flex; align-items: center; gap: 6px; }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: #334155;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 3px;
+  }
+  .clear-btn:hover { background: rgba(0,0,0,.05); color: #b91c1c; }
 
-  /* ---- Rich text editor ---- */
-  .rte { flex: 1; display: flex; flex-direction: column; border: 1px solid #7d8c9c; min-height: 320px; }
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 5px 8px; border-bottom: 1px solid #7d8c9c; background: #fff; }
-  .tb { height: 28px; min-width: 28px; padding: 0 5px; border: 0; background: none; border-radius: 3px; cursor: pointer; color: #333; display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-family: inherit; }
-  .tb:hover { background: #eef1f5; }
-  .tb.on { background: #dfe6ee; }
-  .tb svg { width: 16px; height: 16px; }
-  .tb .caret { width: 9px; height: 9px; }
-  .sep { width: 1px; height: 20px; background: #d0d6dd; margin: 0 4px; }
-  .editor { flex: 1; overflow-y: auto; padding: 12px 14px; font-size: 15px; line-height: 1.55; outline: none; }
-  .editor:empty::before { content: attr(data-placeholder); color: #9aa5b1; }
-  .editor ol, .editor ul { padding-left: 28px; margin: 4px 0; }
+  .rte {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #9aa5b4;
+    background: rgba(255,255,255,.75);
+    min-height: 230px;
+    flex: 0 1 280px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border-bottom: 1px solid #b8c2cc;
+    background: rgba(255,255,255,.92);
+  }
+  .tb {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 5px;
+    border: 0;
+    background: none;
+    border-radius: 3px;
+    cursor: pointer;
+    color: #2b3440;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .tb:hover { background: #e8edf3; }
+  .tb.on { background: #d8e2ee; }
+  .tb svg { width: 14px; height: 14px; }
+  .tb .caret { width: 8px; height: 8px; }
+  .sep { width: 1px; height: 18px; background: #d0d6dd; margin: 0 3px; }
+  .editor {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    outline: none;
+    background: transparent;
+  }
+  .editor:empty::before { content: attr(data-placeholder); color: #94a3b8; }
+  .editor ol, .editor ul { padding-left: 26px; margin: 4px 0; }
   .editor table { border-collapse: collapse; margin: 8px 0; }
-  .editor td { border: 1px solid #888; padding: 4px 10px; min-width: 50px; height: 26px; }
-  .editor pre { background: #f4f6f8; border: 1px solid #dde2e7; border-radius: 4px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 14px; white-space: pre-wrap; margin: 6px 0; }
+  .editor td { border: 1px solid #888; padding: 4px 10px; min-width: 50px; height: 24px; }
+  .editor pre { background: #f4f6f8; border: 1px solid #dde2e7; border-radius: 4px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 13px; white-space: pre-wrap; margin: 6px 0; }
   .editor .eq { padding: 0 2px; cursor: default; }
   .rte.disabled .toolbar { opacity: .5; pointer-events: none; }
 
+  .meta {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 6px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .scan-box {
+    margin-top: 14px;
+    background: rgba(245, 214, 122, 0.9);
+    border: 1px solid #e3be55;
+    border-radius: 3px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #2b2615;
+  }
+  .scan-box .scan-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ---- Popovers ---- */
   .pop { position: fixed; z-index: 20; background: #fff; border: 1px solid #b9c2cc; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; display: none; }
   .pop.show { display: block; }
-  .pop .opt { display: block; width: 100%; text-align: left; padding: 6px 10px; border: 0; background: none; cursor: pointer; font-size: 14px; border-radius: 4px; }
+  .pop .opt { display: block; width: 100%; text-align: left; padding: 6px 10px; border: 0; background: none; cursor: pointer; font-size: 13.5px; border-radius: 4px; }
   .pop .opt:hover { background: #eef1f5; }
-  .syms { display: grid; grid-template-columns: repeat(8, 32px); gap: 2px; }
-  .syms button { height: 32px; border: 1px solid #e1e5ea; background: #fff; cursor: pointer; font-size: 16px; border-radius: 3px; }
+  .syms { display: grid; grid-template-columns: repeat(8, 30px); gap: 2px; }
+  .syms button { height: 30px; border: 1px solid #e1e5ea; background: #fff; cursor: pointer; font-size: 15px; border-radius: 3px; }
   .syms button:hover { background: #e3f0fd; border-color: #1e88e5; }
   .grid { display: grid; grid-template-columns: repeat(8, 18px); gap: 2px; }
   .grid div { width: 18px; height: 18px; border: 1px solid #c8cfd7; }
   .grid div.hl { background: #cfe5fb; border-color: #1e88e5; }
   .gridlbl { font-size: 12px; color: #555; text-align: center; margin-top: 6px; }
   .eqpop { width: 340px; }
-  .eqpop input { width: 100%; font-size: 15px; padding: 7px 9px; border: 1px solid #b9c2cc; border-radius: 4px; font-family: Consolas, monospace; }
+  .eqpop input { width: 100%; font-size: 14px; padding: 7px 9px; border: 1px solid #b9c2cc; border-radius: 4px; font-family: Consolas, monospace; }
   .eqpop .prev { min-height: 44px; margin: 8px 0; padding: 8px; background: #f7f9fb; border-radius: 4px; text-align: center; overflow-x: auto; }
   .eqpop .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .eqpop .chips button { font-size: 12px; padding: 3px 7px; border: 1px solid #d0d6dd; background: #fff; border-radius: 3px; cursor: pointer; font-family: Consolas, monospace; }
   .eqpop .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
   .eqpop small { color: #777; font-size: 12px; }
 
-  .meta { font-size: 12px; color: #777; margin-top: 6px; display: flex; justify-content: space-between; }
+  /* ---- Bottom Status Bar ---- */
+  .footer-bar {
+    background: #f3f5f8;
+    border-top: 1px solid #d5dce4;
+    padding: 12px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: 13px;
+    color: #5b6775;
+    flex-shrink: 0;
+  }
+  .footer-bar .status { display: inline-flex; align-items: center; gap: 8px; }
+  .footer-bar svg { width: 14px; height: 14px; color: #475569; }
+  .footer-help { display: inline-flex; align-items: center; gap: 12px; justify-self: center; }
 
-  footer { background: #fff; border-top: 1px solid #d8dde3; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
-  footer .group { display: flex; gap: 10px; }
-  .btn { padding: 9px 18px; border-radius: 5px; border: 1px solid #b9c2cc; background: #fff; cursor: pointer; font-size: 14px; }
+  /* ---- Modal ---- */
+  .btn { padding: 7px 16px; border-radius: 4px; border: 1px solid #c3cbd5; background: #fff; cursor: pointer; font-size: 13px; color: #24303e; }
   .btn:hover { background: #f2f4f7; }
-  .btn.primary { background: #1e88e5; color: #fff; border-color: #1e88e5; }
-  .btn.primary:hover { background: #1976d2; }
-  .btn.danger { background: #2e3b4e; color: #fff; border-color: #2e3b4e; }
-  .btn.submit { background: #1739a6; color: #fff; border-color: #1739a6; padding: 10px 28px; }
+  .btn.primary { background: #0d1f3c; color: #fff; border-color: #0d1f3c; }
+  .btn.submit { background: #1739a6; color: #fff; border-color: #1739a6; padding: 8px 24px; }
 
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 30; }
   .overlay.show { display: flex; }
-  .modal { background: #fff; border-radius: 8px; width: 420px; max-width: 92vw; padding: 24px; }
-  .modal h2 { font-size: 18px; margin-bottom: 14px; }
-  .modal ul { list-style: none; margin-bottom: 20px; font-size: 14px; line-height: 1.9; }
+  .modal { background: #fff; border-radius: 6px; width: 420px; max-width: 92vw; padding: 22px; }
+  .modal h2 { font-size: 17px; margin-bottom: 12px; color: #0d1f3c; }
+  .modal ul { list-style: none; margin-bottom: 18px; font-size: 13.5px; line-height: 1.9; }
   .modal .group { display: flex; gap: 10px; justify-content: flex-end; }
 
-  @media (max-width: 800px) { main { flex-direction: column; } .left { border-right: none; border-bottom: 1px solid #d8dde3; } }
+  @media (max-width: 820px) {
+    main { flex-direction: column; overflow-y: auto; }
+    .left { border-right: none; border-bottom: 1px solid #dce2e9; }
+    .edge-nav { display: none; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>Deep Neural Network</h1>
-    <div class="sub">Section #1 &middot; Practice Assessment</div>
+  <div class="brand">
+    <div class="logo-box"><img src="logo.png" alt="BITS Pilani Work Integrated Learning Programmes"></div>
+    <div class="brand-text">
+      <div class="cand">BANDI DURGA SAI HARSHITHA</div>
+      <div class="sub">Deep Neural Network &nbsp;/&nbsp; Section #1</div>
+    </div>
   </div>
-  <div class="timer" id="timer">Remaining Time: 03:00:00</div>
+  <div class="hdr-right">
+    <div class="timer" id="timer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="timerText">Assessment Time: 02:00:00</span>
+    </div>
+    <button class="hdr-icon" id="fsBtn" title="Toggle Fullscreen">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+    <button class="btn-finish" id="finish">Finish &amp; Proceed</button>
+  </div>
 </header>
 
-<div class="qbar" id="qbar"><span>Questions:</span></div>
+<div class="qbar">
+  <div class="qbar-left">
+    <div class="sec-select"><span>1. Section #1</span><span>&#9662;</span></div>
+    <span class="info-btn" title="Section Information">i</span>
+  </div>
+  <div class="qbar-center">
+    <div class="qnav-row" id="qbar">
+      <button class="qnav-arrow" id="prevArrow" title="Previous Question">&#8249;</button>
+      <div id="qbtns" style="display:flex;gap:5px;"></div>
+      <button class="qnav-arrow" id="nextArrow" title="Next Question">&#8250;</button>
+    </div>
+    <div class="attempted-lbl" id="attemptedLbl">Attempted: 0/5</div>
+  </div>
+  <div class="qbar-right">
+    <button class="btn-next-top" id="next">Next</button>
+  </div>
+</div>
 
 <main>
+  <button class="edge-nav prev-edge" id="edgePrev" title="Previous Question">&larr;</button>
+  <button class="edge-nav next-edge" id="edgeNext" title="Next Question">&rarr;</button>
+
   <section class="pane left">
-    <div class="qhead"><span id="qnum"></span><span id="qmarks"></span></div>
+    <div class="qhead">
+      <span class="qhead-title" id="qnum">Question 1</span>
+      <button class="revisit-btn" id="mark">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="markLbl">Revisit Later</span>
+      </button>
+    </div>
     <div class="qtext" id="qtext"></div>
   </section>
+
   <section class="pane right">
-    <div class="title" id="atitle">Your Answer</div>
-    <div class="hint">Type your answer in the editor below</div>
+    <div class="resp-head">
+      <div class="resp-title">&laquo; Enter your Response</div>
+      <button class="clear-btn" id="clearResp">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Clear Text Response
+      </button>
+    </div>
     <div class="rte" id="rte">
       <div class="toolbar" id="toolbar">
         <button class="tb" data-cmd="bold" title="Bold"><b>B</b></button>
@@ -141,7 +511,7 @@
         </button>
         <span class="sep"></span>
         <button class="tb" data-cmd="outdent" title="Decrease indent">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 2h14M7 6h8M7 10h8M1 14h14"/><path d="M4.5 5.5L2 8l2.5 2.5" /></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 2h14M7 6h8M7 10h8M1 14h14"/><path d="M4.5 5.5L2 8l2.5 2.5"/></svg>
         </button>
         <span class="sep"></span>
         <button class="tb" data-cmd="indent" title="Increase indent">
@@ -165,22 +535,27 @@
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 4.5A6 6 0 1 0 13 11.5"/></svg>
         </button>
       </div>
-      <div class="editor" id="editor" contenteditable="true" spellcheck="true" data-placeholder="Type your answer here..."></div>
+      <div class="editor" id="editor" contenteditable="true" spellcheck="true" data-placeholder=""></div>
     </div>
-    <div class="meta"><span id="saved">Auto-saved</span><span id="wc">0 words</span></div>
+    <div class="meta"><span id="wc">Total Words: 0</span></div>
+    <div class="scan-box">
+      <div class="scan-title">&#9888; Scan &amp; upload files after you finish the assessment</div>
+      <div>You need to take a photo of the response that you have written on a paper and upload it via your phone using a QR code, after you finish the assessment</div>
+    </div>
   </section>
 </main>
 
-<footer>
-  <div class="group">
-    <button class="btn" id="prev">&larr; Previous</button>
-    <button class="btn" id="mark">Mark for Revisit</button>
+<div class="footer-bar">
+  <div class="status">
+    <span>Mettl Online Assessment &copy; 2021-2031</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Connected"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
   </div>
-  <div class="group">
-    <button class="btn primary" id="next">Save &amp; Next &rarr;</button>
-    <button class="btn danger" id="finish">Finish Test</button>
+  <div class="footer-help">
+    <span>Need Help? Contact us (Please add country code while dialing)</span>
+    <span>&#9742; +1 (800) 265-6038</span>
+    <span>&#9742; +91 95137-83330</span>
   </div>
-</footer>
+</div>
 
 <!-- Popovers -->
 <div class="pop" id="pop-ol">
@@ -219,12 +594,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 {
-// ---- Questions: edit or add more here ----
 const QUESTIONS = [
   {
     marks: 6,
     html: `
-      <p>A company records its daily advertising spend (x) and sales (y):</p>
+      <p>The available observations are:</p>
       <table>
         <tr><th>Day</th><th>Advertising Spend (x)</th><th>Sales (y)</th></tr>
         <tr><td>1</td><td>1</td><td>3</td></tr>
@@ -233,8 +607,7 @@ const QUESTIONS = [
         <tr><td>4</td><td>5</td><td>7</td></tr>
         <tr><td>5</td><td>7</td><td>8</td></tr>
       </table>
-      <p>Initial parameters are (&theta;<sub>0</sub> = &theta;<sub>1</sub> = 0), and the learning rate is (&alpha; = 0.1).
-      For the stochastic and mini-batch approaches, the observations are processed in the shuffled order [3, 1, 5, 2, 4].</p>
+      <p>Initial parameters are (&theta;<sub>0</sub>= &theta;<sub>1</sub>=0), and the learning rate is (&alpha; =0.1). For the stochastic and mini-batch approaches, the observations are processed in the shuffled order <b>[3, 1, 5, 2, 4]</b>.</p>
       <div class="part"><b>a)</b> Starting from the initial parameters, formulate the objective and parameter-update rule, and use them to determine the prediction errors, gradients, and updated parameter values after one iteration of Batch Gradient Descent. <span class="marks">[2 Marks]</span></div>
       <div class="part"><b>b)</b> Considering only the first observation in the specified processing order, determine the parameter values resulting from one stochastic update and explain how the single observation influences the direction of the update. <span class="marks">[2 Marks]</span></div>
       <div class="part"><b>c)</b> Analyze the effect of batch size on the direction, stability, and frequency of parameter updates, and determine the number of updates per epoch for <b>batch gradient</b>, <b>stochastic</b>, and <b>mini-batch (batch size = 2)</b> learning. <span class="marks">[2 Marks]</span></div>`
@@ -276,20 +649,20 @@ const QUESTIONS = [
 const SYMBOLS = "α β γ δ ε η θ λ μ σ τ φ ω Δ Σ Ω π ∂ ∇ ∑ ∏ ∫ √ ∞ ≈ ≠ ≤ ≥ ± × ÷ · → ← ⇒ ⇔ ∈ ∉ ∀ ∃ ∝ ° ′ ŷ x̄ ‖ ⊙ ⊗ ∘ ℝ".split(" ");
 const EQ_CHIPS = ["\\frac{a}{b}", "x^{2}", "x_{i}", "\\sqrt{x}", "\\sum_{i=1}^{n}", "\\frac{\\partial J}{\\partial \\theta}", "\\hat{y}", "\\sigma(z)", "\\alpha", "\\theta"];
 
-// ---- State (persisted so a refresh doesn't lose answers or time) ----
-const DURATION = 3 * 60 * 60 * 1000; // 3 hours
+const DURATION = 2 * 60 * 60 * 1000;
 const KEY = "dnn-exam-v1";
 let state = null;
 try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 if (!state) {
   state = { end: Date.now() + DURATION, current: 0, answers: QUESTIONS.map(() => ""), marked: QUESTIONS.map(() => false), submitted: false };
+} else if (state.end - Date.now() > DURATION) {
+  state.end = Date.now() + DURATION;
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
-const qbar = $("qbar"), editor = $("editor");
+const qbtns = $("qbtns"), editor = $("editor");
 
-// Plain text of an answer's HTML
 const scratch = document.createElement("div");
 scratch.style.cssText = "position:absolute;left:-9999px;top:0;white-space:normal";
 document.body.appendChild(scratch);
@@ -299,25 +672,29 @@ QUESTIONS.forEach((_, i) => {
   const b = document.createElement("button");
   b.className = "qbtn"; b.textContent = i + 1;
   b.onclick = () => go(i);
-  qbar.appendChild(b);
+  qbtns.appendChild(b);
 });
 
 function paintPalette() {
-  [...qbar.querySelectorAll(".qbtn")].forEach((b, k) => {
-    b.className = "qbtn" + (state.marked[k] ? " marked" : plain(state.answers[k]) ? " answered" : "") + (k === state.current ? " current" : "");
+  let attempted = 0;
+  [...qbtns.querySelectorAll(".qbtn")].forEach((b, k) => {
+    const hasAns = !!plain(state.answers[k]);
+    if (hasAns) attempted++;
+    b.className = "qbtn" + (state.marked[k] ? " marked" : hasAns ? " answered" : "") + (k === state.current ? " current" : "");
   });
+  $("attemptedLbl").textContent = `Attempted: ${attempted}/${QUESTIONS.length}`;
 }
 
 function render() {
   const i = state.current;
-  $("qnum").textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
-  $("qmarks").textContent = `${QUESTIONS[i].marks} Marks`;
-  $("atitle").textContent = `${i + 1}. Your Answer`;
+  $("qnum").textContent = `Question ${i + 1}`;
   $("qtext").innerHTML = QUESTIONS[i].html;
   editor.innerHTML = state.answers[i];
-  $("mark").textContent = state.marked[i] ? "Unmark Revisit" : "Mark for Revisit";
-  $("prev").disabled = i === 0;
-  $("next").textContent = i === QUESTIONS.length - 1 ? "Save" : "Save & Next →";
+  $("markLbl").textContent = state.marked[i] ? "Marked for Revisit" : "Revisit Later";
+  $("mark").classList.toggle("active", state.marked[i]);
+  $("edgePrev").disabled = i === 0;
+  $("edgeNext").disabled = i === QUESTIONS.length - 1;
+  $("next").textContent = i === QUESTIONS.length - 1 ? "Save" : "Next";
   updateCount();
   paintPalette();
 }
@@ -325,7 +702,7 @@ function render() {
 function updateCount() {
   const t = editor.innerText.trim();
   const w = t ? t.split(/\s+/).length : 0;
-  $("wc").textContent = `${w} word${w === 1 ? "" : "s"}`;
+  $("wc").textContent = `Total Words: ${w}`;
 }
 
 function go(i) { closePops(); savedRange = null; state.current = i; save(); render(); editor.focus(); }
@@ -334,11 +711,10 @@ function onChange() {
   if (editor.innerHTML === "<br>") editor.innerHTML = "";
   state.answers[state.current] = editor.innerHTML;
   save(); updateCount(); paintPalette();
-  $("saved").textContent = "Auto-saved at " + new Date().toLocaleTimeString();
 }
 editor.addEventListener("input", onChange);
 
-// ---- Editor: selection handling ----
+// ---- Selection handling ----
 let savedRange = null;
 document.addEventListener("selectionchange", () => {
   const s = getSelection();
@@ -349,7 +725,7 @@ function remember() { const s = getSelection(); if (s.rangeCount && editor.conta
 ["keyup", "mouseup", "input"].forEach(ev => editor.addEventListener(ev, remember));
 function restore() {
   const s = getSelection();
-  if (document.activeElement === editor && s.rangeCount && editor.contains(s.anchorNode)) return; // live caret is already right
+  if (document.activeElement === editor && s.rangeCount && editor.contains(s.anchorNode)) return;
   editor.focus();
   if (savedRange) { s.removeAllRanges(); s.addRange(savedRange); }
   else { const r = document.createRange(); r.selectNodeContents(editor); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
@@ -423,7 +799,6 @@ document.querySelectorAll(".pop .opt").forEach(o => {
     restore();
     let list = closestEl(tag);
     if (!list) {
-      // remember the caret's text offset inside its block, then put it back after wrapping
       const sel = getSelection();
       const pre = document.createRange(); pre.selectNodeContents(editor); pre.setEnd(sel.focusNode, sel.focusOffset);
       const pos = pre.toString().length;
@@ -462,7 +837,7 @@ $("tgrid").addEventListener("click", e => {
   closePops();
 });
 
-// Equations (rendered with KaTeX)
+// Equations (KaTeX)
 const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function texHTML(tex) {
   if (window.katex) return katex.renderToString(tex, { throwOnError: false });
@@ -490,10 +865,26 @@ $("eqok").onclick = () => {
   exec("insertHTML", `<span class="eq" contenteditable="false" data-tex="${esc(t)}">${texHTML(t)}</span>&nbsp;`);
 };
 
-// ---- Navigation ----
-$("prev").onclick = () => state.current > 0 && go(state.current - 1);
-$("next").onclick = () => state.current < QUESTIONS.length - 1 ? go(state.current + 1) : render();
+// ---- Navigation & Actions ----
+const goPrev = () => state.current > 0 && go(state.current - 1);
+const goNext = () => state.current < QUESTIONS.length - 1 ? go(state.current + 1) : render();
+
+$("edgePrev").onclick = goPrev;
+$("prevArrow").onclick = goPrev;
+$("edgeNext").onclick = goNext;
+$("nextArrow").onclick = goNext;
+$("next").onclick = goNext;
 $("mark").onclick = () => { state.marked[state.current] = !state.marked[state.current]; save(); render(); };
+$("clearResp").onclick = () => {
+  if (state.submitted) return;
+  editor.innerHTML = "";
+  onChange();
+  editor.focus();
+};
+$("fsBtn").onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
 
 function setDisabled() {
   editor.contentEditable = "false";
@@ -508,7 +899,7 @@ function showSummary(final) {
     <li>Attempted: <b>${attempted}/${QUESTIONS.length}</b></li>
     <li>Marked for Revisit: <b>${marked}/${QUESTIONS.length}</b></li>
     <li>Unattempted: <b>${QUESTIONS.length - attempted}/${QUESTIONS.length}</b></li>`;
-  $("mtitle").textContent = final ? "Test Submitted" : "Finish Test?";
+  $("mtitle").textContent = final ? "Test Submitted" : "Finish & Proceed?";
   $("mbuttons").innerHTML = final
     ? `<button class="btn" id="copy">Copy Answers</button><button class="btn primary" id="restart">Start New Attempt</button>`
     : `<button class="btn" id="back">No, Back to Test</button><button class="btn submit" id="confirm">Submit</button>`;
@@ -542,11 +933,17 @@ function copyAnswers() {
 $("finish").onclick = () => showSummary(false);
 
 function tick() {
-  const left = Math.max(0, state.end - Date.now());
+  let left = Math.max(0, state.end - Date.now());
+  if (left === 0 && !state.submitted && !state.extended) {
+    state.extended = true;
+    state.end = Date.now() + 15 * 60 * 1000;
+    save();
+    left = Math.max(0, state.end - Date.now());
+  }
   const h = String(Math.floor(left / 3600000)).padStart(2, "0");
   const m = String(Math.floor(left / 60000) % 60).padStart(2, "0");
   const s = String(Math.floor(left / 1000) % 60).padStart(2, "0");
-  $("timer").textContent = `Remaining Time: ${h}:${m}:${s}`;
+  $("timerText").textContent = `Assessment Time: ${h}:${m}:${s}`;
   $("timer").classList.toggle("warn", left <= 10 * 60 * 1000);
   if (left === 0 && !state.submitted) submit();
 }
